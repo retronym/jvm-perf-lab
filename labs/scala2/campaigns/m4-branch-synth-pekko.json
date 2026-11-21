@@ -28,7 +28,9 @@
     "- `88db917830`: `-Yuniques-layout` defaults to `chunked-weak` in the compiler, as on the integration branch (`fe9e1e4a71`); `-Dscala.uniques.layout` still applies when the option is not given. The interning mode here is still `direct`, which bypasses the per-run table, so this point is close to an A/A.",
     "- `2642f117b1`: reverts `a7c82204a6`: `-Dscalac.uniques` defaults to `weak` again, the per-run table, now with the chunked-weak layout. retronym/scala#252's lossy direct-mapped table stays available with `-Dscalac.uniques=direct`. Against the previous point this measures direct-mapped versus chunked-weak interning at this tip.",
     "- `02fd775b6f`: [retronym/scala#513](https://github.com/retronym/scala/pull/513), `Symbol.filter` final and `@inline` with its overloaded case out of line, and `Infer.checkAccessible` filtering a non-overloaded symbol without a closure. The first two commits of that PR ([retronym/scala#156](https://github.com/retronym/scala/pull/156), `f90610f3c3` and `b588b24a86`) are already earlier in this range.",
-    "- `0677a07ea0`: [retronym/scala#515](https://github.com/retronym/scala/pull/515), overload pre-selection rejects a polymorphic alternative whose arity cannot fit before cloning its type params (`createFromClonedSymbols` in `Infer.isApplicable`). On m4 against its PR base: pekko typer time −3.9% ± 3.2%, allocation −2.6%; scala corpus flat."
+    "- `0677a07ea0`: [retronym/scala#515](https://github.com/retronym/scala/pull/515), overload pre-selection rejects a polymorphic alternative whose arity cannot fit before cloning its type params (`createFromClonedSymbols` in `Infer.isApplicable`). On m4 against its PR base: pekko typer time −3.9% ± 3.2%, allocation −2.6%; scala corpus flat.",
+    "- `4341e84eb6`: [retronym/scala#516](https://github.com/retronym/scala/pull/516), mixin forwarders: the forwarder's info is computed only for traits with type parameters, and a generic trait's forwarder is cloned without the member's info. Per phase on pekko (m5-pro, `-Yprofile-enabled`): mixin CPU −7.2%, allocation −7.8%.",
+    "- `d214610b19`: [retronym/scala#517](https://github.com/retronym/scala/pull/517), constructors: omittable-accessor candidates collected from the scope without set copies, the uninitialized-read walk stopped once no candidate remains, fewer name decodes. Per phase on pekko (m5-pro, `-Yprofile-enabled`): constructors CPU −15.8%, allocation −22.7%."
   ],
   "benchmark": "CompileBenchmark",
   "profile": "xctrace:ipc",
@@ -36,7 +38,7 @@
   "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala-lab-corpora-pekko/c1",
   "branch": {
     "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/perf-int-pekko-synth",
-    "range": "2758396c3880c04ccb176d8ddd301904a900169b..0677a07ea0",
+    "range": "2758396c3880c04ccb176d8ddd301904a900169b..d214610b19",
     "firstParent": true,
     "env": {
       "SCALA_CHECKOUT": "{checkout}",
