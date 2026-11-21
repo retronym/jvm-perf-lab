@@ -1,0 +1,35 @@
+{
+  "name": "m5-tip-0677a07-pekko-asprof",
+  "benchmark": "CompileBenchmark",
+  "testbed": "m5-pro",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala-lab-corpora-pekko/c1",
+  "builds": {
+    "tip": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/synth-lookup",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    }
+  },
+  "variants": {
+    "tip": ""
+  },
+  "variantDescriptions": {
+    "tip": "`0677a07ea0` on `perf-int-pekko-synth`, the current tip, including retronym/scala#515 (overload arity check before cloning type params)"
+  },
+  "rounds": 1,
+  "loadgate": {
+    "maxCores": 4,
+    "quietSecs": 30
+  },
+  "gcLog": true,
+  "corpora": {
+    "pekko": "-f 1 -bm ss -wi 8 -i 10 -p jdkHome=25.0.4-tem"
+  },
+  "profile": "async:cpu,alloc",
+  "description": [
+    "CPU and allocation profile of the `perf-int-pekko-synth` tip `0677a07ea0` compiling pekko, to see what remains hot after retronym/scala#515. Same settings as `m5-tip-443d4c8-pekko-asprof`, so the two can be diffed."
+  ]
+}
