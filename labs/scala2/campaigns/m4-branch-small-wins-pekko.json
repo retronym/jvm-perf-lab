@@ -1,0 +1,34 @@
+{
+  "name": "m4-branch-small-wins-pekko",
+  "description": [
+    "Four small CPU wins found in the pekko profile of the `perf-int-pekko-synth` tip (`m5-tip-d214610-pekko-asprof`), one commit each on top of that tip (`d214610b19`), branch `claude/small-wins-d214610`. Full compile of pekko-actor and pekko-stream 1.7.1; per-commit steps attribute each change.",
+    "",
+    "- `626b212b46`: `ChunkedInterner` holds interned types by weak references with no queue; it drained the queue on every lookup, taking its lock per collected type (0.38% of CPU in the profile).",
+    "- `99fd146e8d`: `isPossibleInRefinement` stops at the first non-refinement override, and `typedBlock` tests `isPublic` first, for the members of anonymous classes (0.92%).",
+    "- `55e8e09055`: `nextOverriddenSymbol` searches the ancestors once rather than twice (Namer, 0.59%).",
+    "- `c80191bba8`: RefChecks remembers, per unit, the bounds checks that passed, keyed by reference on prefix, owner, type params and type args (bounds checks 1.45%)."
+  ],
+  "benchmark": "CompileBenchmark",
+  "profile": "xctrace:ipc",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala-lab-corpora-pekko/c1",
+  "branch": {
+    "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/small-wins-lab",
+    "range": "d214610b19..c80191bba8",
+    "firstParent": true,
+    "env": {
+      "SCALA_CHECKOUT": "{checkout}",
+      "SCALA_RELEASE_OPT": "1"
+    }
+  },
+  "rounds": 4,
+  "loadgate": {
+    "maxCores": 1.5,
+    "quietSecs": 30
+  },
+  "gcLog": true,
+  "corpora": {
+    "pekko": "-f 1 -bm ss -wi 8 -i 10 -p jdkHome=25.0.4-tem"
+  },
+  "testbed": "m4"
+}
