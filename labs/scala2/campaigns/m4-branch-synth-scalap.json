@@ -30,7 +30,8 @@
     "- `4341e84eb6`: [retronym/scala#516](https://github.com/retronym/scala/pull/516), mixin forwarders: the forwarder's info is computed only for traits with type parameters, and a generic trait's forwarder is cloned without the member's info. Per phase on pekko (m5-pro, `-Yprofile-enabled`): mixin CPU −7.2%, allocation −7.8%.",
     "- `d214610b19`: [retronym/scala#517](https://github.com/retronym/scala/pull/517), constructors: omittable-accessor candidates collected from the scope without set copies, the uninitialized-read walk stopped once no candidate remains, fewer name decodes. Per phase on pekko (m5-pro, `-Yprofile-enabled`): constructors CPU −15.8%, allocation −22.7%.",
     "- `6f2fa9931f`: [retronym/scala#518](https://github.com/retronym/scala/pull/518), four small CPU wins: `ChunkedInterner` holds types by weak references with no queue; `isPossibleInRefinement` stops at the first non-refinement override; `nextOverriddenSymbol` searches the ancestors once; RefChecks remembers the bounds checks that passed per unit. Per phase on pekko (m5-pro, `-Yprofile-enabled`, up to refchecks): refchecks CPU −10.6%, allocation −5.1%; total CPU −1.7% [−3.7, +1.2].",
-    "- `048bf3f20f`: [retronym/scala#519](https://github.com/retronym/scala/pull/519), three small CPU wins: the override search computes a symbol's member type once per search; `stabilize` tests the cheap conditions first; uncurry's `expandAlias` skips `isHigherKinded` for types that normalize to themselves. Paired on pekko (m5-pro, `m5-small-wins-2-paired`): instructions −1.6% in each of three forks, cycles and time unresolved."
+    "- `048bf3f20f`: [retronym/scala#519](https://github.com/retronym/scala/pull/519), three small CPU wins: the override search computes a symbol's member type once per search; `stabilize` tests the cheap conditions first; uncurry's `expandAlias` skips `isHigherKinded` for types that normalize to themselves. Paired on pekko (m5-pro, `m5-small-wins-2-paired`): instructions −1.6% in each of three forks, cycles and time unresolved.",
+    "- `239f0df8c3`: [retronym/scala#520](https://github.com/retronym/scala/pull/520), `Infer.isApplicable` clones a polymorphic alternative's type params only when one of their bounds mentions another (inference rewrites such bounds through `enhanceBounds`) or they are already being inferred. Overload-resolution microbenchmark (m5-pro): time −13 to −15%, allocation −17 to −22%. Per phase on pekko (m5-pro, `-Yprofile-enabled`): typer allocation −1.3 to −2%, typer CPU unresolved (−0.2% ± 0.6%)."
   ],
   "benchmark": "CompileBenchmark",
   "profile": "xctrace:ipc",
@@ -38,7 +39,7 @@
   "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala/compiler-benchmark/corpus",
   "branch": {
     "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/perf-int-pekko-synth",
-    "range": "2758396c3880c04ccb176d8ddd301904a900169b..048bf3f20f",
+    "range": "2758396c3880c04ccb176d8ddd301904a900169b..239f0df8c3",
     "firstParent": true,
     "env": {
       "SCALA_CHECKOUT": "{checkout}",
