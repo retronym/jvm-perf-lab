@@ -32,7 +32,8 @@
     "- `6f2fa9931f`: [retronym/scala#518](https://github.com/retronym/scala/pull/518), four small CPU wins: `ChunkedInterner` holds types by weak references with no queue; `isPossibleInRefinement` stops at the first non-refinement override; `nextOverriddenSymbol` searches the ancestors once; RefChecks remembers the bounds checks that passed per unit. Per phase on pekko (m5-pro, `-Yprofile-enabled`, up to refchecks): refchecks CPU −10.6%, allocation −5.1%; total CPU −1.7% [−3.7, +1.2].",
     "- `048bf3f20f`: [retronym/scala#519](https://github.com/retronym/scala/pull/519), three small CPU wins: the override search computes a symbol's member type once per search; `stabilize` tests the cheap conditions first; uncurry's `expandAlias` skips `isHigherKinded` for types that normalize to themselves. Paired on pekko (m5-pro, `m5-small-wins-2-paired`): instructions −1.6% in each of three forks, cycles and time unresolved.",
     "- `239f0df8c3`: [retronym/scala#520](https://github.com/retronym/scala/pull/520), `Infer.isApplicable` clones a polymorphic alternative's type params only when one of their bounds mentions another (inference rewrites such bounds through `enhanceBounds`) or they are already being inferred. Overload-resolution microbenchmark (m5-pro): time −13 to −15%, allocation −17 to −22%. Per phase on pekko (m5-pro, `-Yprofile-enabled`): typer allocation −1.3 to −2%, typer CPU unresolved (−0.2% ± 0.6%).",
-    "- `6cdef532c2`: retronym/scala#520 follow-up, `needsFreshTypeParams` compares type params by reference rather than through `List.contains`'s boxed equality, which cost 0.13% of CPU on pekko (m5-pro async profile of `239f0df8c3`). Expected to be within noise."
+    "- `6cdef532c2`: retronym/scala#520 follow-up, `needsFreshTypeParams` compares type params by reference rather than through `List.contains`'s boxed equality, which cost 0.13% of CPU on pekko (m5-pro async profile of `239f0df8c3`). Expected to be within noise.",
+    "- `2788347d02`: [retronym/scala#521](https://github.com/retronym/scala/pull/521), implicit search caches, per implicit list and approximated expected type, the implicits `isPlausiblyCompatible` cannot rule out, and marks implicits that can never be a `Function1` view. Typer-only pekko A/B against 2.13.x (m5-pro): instructions −3.4% ± 2.8%, time −2.9% ± 5.6% (unresolved), allocation flat."
   ],
   "benchmark": "CompileBenchmark",
   "profile": "xctrace:ipc",
@@ -40,7 +41,7 @@
   "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala/compiler-benchmark/corpus",
   "branch": {
     "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/perf-int-pekko-synth",
-    "range": "2758396c3880c04ccb176d8ddd301904a900169b..6cdef532c2",
+    "range": "2758396c3880c04ccb176d8ddd301904a900169b..2788347d02",
     "firstParent": true,
     "env": {
       "SCALA_CHECKOUT": "{checkout}",
