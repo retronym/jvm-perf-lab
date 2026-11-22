@@ -1,0 +1,55 @@
+{
+  "name": "m4-3pt-scala-release-base-int",
+  "description": [
+    "Full compile of the scala corpus at three points: Scala 2.13.18, upstream 2.13.x at `632df4153c`, and the tip of `scala2-perf-integration` (`7d42384e8c`, with retronym/scala#520). Each point is built from its own worktree.",
+    "",
+    "On the M4, 3 rounds with the three builds interleaved, xctrace ipc; release optimizer settings; patched JDK 26, `jdkHome=25.0.4-tem`; 8G heap with a fixed 3G young generation (`-Xmn3g -XX:-G1UseAdaptiveIHOP`) and `-XX:hashCode=3`. Single-shot, 4 warmup compiles (about a minute: a warm compile is about 9.6 s on m4) and 5 measured."
+  ],
+  "variantDescriptions": {
+    "release": "`2758396c38`: Scala 2.13.18 with its STARR bumped to 2.13.19-M1 so it builds on JDK 26 (the first point of `perf-int-pekko-synth`)",
+    "base": "`632df4153c`: upstream scala/scala 2.13.x",
+    "integration": "`7d42384e8c`: tip of [`scala2-perf-integration`](https://github.com/retronym/scala/blob/scala2-perf-integration/PERF-INTEGRATION.md), through retronym/scala#520"
+  },
+  "benchmark": "CompileBenchmark",
+  "testbed": "m4",
+  "profile": "xctrace:ipc",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala/compiler-benchmark/corpus",
+  "builds": {
+    "release": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/3pt-v2.13.18",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "base": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/3pt-2.13.x",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "integration": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/3pt-perf-int",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    }
+  },
+  "variants": {
+    "release": "",
+    "base": "",
+    "integration": ""
+  },
+  "rounds": 3,
+  "loadgate": {
+    "maxCores": 1.5,
+    "quietSecs": 30
+  },
+  "gcLog": true,
+  "corpora": {
+    "scala": "-f 1 -bm ss -wi 4 -i 5 -p jdkHome=25.0.4-tem"
+  }
+}
