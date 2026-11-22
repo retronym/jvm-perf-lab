@@ -1,0 +1,35 @@
+{
+  "name": "m5-tip-239f0df-pekko-asprof",
+  "benchmark": "CompileBenchmark",
+  "testbed": "m5-pro",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala-lab-corpora-pekko/c1",
+  "builds": {
+    "tip": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/asprof-239f0df",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    }
+  },
+  "variants": {
+    "tip": ""
+  },
+  "variantDescriptions": {
+    "tip": "`239f0df8c3` on `perf-int-pekko-synth`, the current tip: `d214610b19` plus retronym/scala#518, #519 and #520 (type params cloned in `isApplicable` only when inference could rewrite them)"
+  },
+  "rounds": 1,
+  "loadgate": {
+    "maxCores": 4,
+    "quietSecs": 30
+  },
+  "gcLog": true,
+  "corpora": {
+    "pekko": "-f 1 -bm ss -wi 8 -i 10 -p jdkHome=25.0.4-tem"
+  },
+  "profile": "async:cpu,alloc",
+  "description": [
+    "CPU and allocation profile of the `perf-int-pekko-synth` tip `239f0df8c3` compiling pekko, to find the next round of small wins. Same settings as `m5-tip-d214610-pekko-asprof` and `m5-integ-db67f31-pekko-asprof`, so they can be diffed."
+  ]
+}
