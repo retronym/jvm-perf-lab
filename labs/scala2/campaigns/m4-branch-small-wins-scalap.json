@@ -1,0 +1,29 @@
+{
+  "name": "m4-branch-small-wins-scalap",
+  "description": [
+    "Which commit of retronym/scala#518 costs IPC on scalap? On `m4-branch-synth-scalap`, applying #518 (`6f2fa9931f`) made scalap 3.6% \u00b11.3 slower in ms/op with 1.3% fewer instructions and 2.8% lower IPC; on pekko it cut instructions 4.5% but lost 3.8% IPC. This measures each of #518's five commits on scalap, with the same settings as `m4-branch-synth-scalap`."
+  ],
+  "benchmark": "CompileBenchmark",
+  "profile": "xctrace:ipc",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala/compiler-benchmark/corpus",
+  "branch": {
+    "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/small-wins-lab",
+    "range": "d214610b19..03c5f32398",
+    "firstParent": true,
+    "env": {
+      "SCALA_CHECKOUT": "{checkout}",
+      "SCALA_RELEASE_OPT": "1"
+    }
+  },
+  "rounds": 4,
+  "loadgate": {
+    "maxCores": 1.5,
+    "quietSecs": 30
+  },
+  "gcLog": true,
+  "corpora": {
+    "scalap": "-f 1 -wi 20 -w 2 -i 20 -r 2 -p jdkHome=25.0.4-tem"
+  },
+  "testbed": "m4"
+}
