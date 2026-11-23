@@ -37,7 +37,8 @@
     "- `3b797c7af8`: [retronym/scala#522](https://github.com/retronym/scala/pull/522), completing a member without parameters shares the enclosing scope and context instead of making a new namer. Pekko A/B on this branch (m4): allocation −1.5% ± 1.8%, time flat.",
     "- `e92bfd55a7`: [retronym/scala#524](https://github.com/retronym/scala/pull/524), `followApply` returns method types at once instead of testing `isGround` and looking up `apply`. Pekko A/B against 2.13.x (m5-pro): flat.",
     "- `5b8352598a`: [retronym/scala#523](https://github.com/retronym/scala/pull/523), `TypeRef`, `SingleType` and `ThisType` factories find an existing unique type by hash and components before allocating a new one.",
-    "- `01f05d79e6`: the same for the `ChunkedInterner` layouts this branch uses by default. Pekko A/B of both against `2788347d02` (m4): allocation −3.4% ± 1.0%, time flat."
+    "- `01f05d79e6`: the same for the `ChunkedInterner` layouts this branch uses by default. Pekko A/B of both against `2788347d02` (m4): allocation −3.4% ± 1.0%, time flat.",
+    "- `2ae07c8bdc`: [retronym/scala#525](https://github.com/retronym/scala/pull/525), specialization's info transform skips its per-member pass (`specializeClass`, `specialOverrides`) for a class that is not nested in a specialized class and has no specialized type parameter, nor a method with one, in itself or any base class: 88% of pekko's classes, of which none produced anything. Per phase on pekko (m5-pro, `-Yprofile-enabled`): specialize allocation −34.8%, about 1% of the compile's allocation; CPU unresolved on a loaded machine."
   ],
   "benchmark": "CompileBenchmark",
   "profile": "xctrace:ipc",
@@ -45,7 +46,7 @@
   "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/scala/compiler-benchmark/corpus",
   "branch": {
     "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/perf-int-pekko-synth",
-    "range": "2758396c3880c04ccb176d8ddd301904a900169b..01f05d79e6",
+    "range": "2758396c3880c04ccb176d8ddd301904a900169b..2ae07c8bdc",
     "firstParent": true,
     "env": {
       "SCALA_CHECKOUT": "{checkout}",
