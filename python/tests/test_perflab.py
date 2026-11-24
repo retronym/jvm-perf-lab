@@ -1368,6 +1368,33 @@ class CompareTest(unittest.TestCase):
         self.assertIn('<button data-link="event" class="on"', page)  # the graphs' controls are linked within an event
         self.assertIn("flameState", page)
 
+    def test_the_table_of_differences_is_rendered(self):
+        """table-<event>.md, as profdiff and curate write it, is linked as a page: its tables with numbers right-aligned,
+        names as code, the lines over them as text, and the elided middle (`| … | | |`) as a divider."""
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "diff-alloc.html"), "w").close()
+        open(os.path.join(d, "table-alloc.md"), "w").write(
+            "alloc per op (benchmark threads, curated): a 4.96k, b 4.24k, -14.5%\n\n"
+            "self alloc per op by method, biggest increases then decreases (b − a):\n\n"
+            "| Δ | a | b | Δ of a's total | method |\n|---|---|---|---|---|\n"
+            "| +15 | 2.33 | 17.3 | +0.30% | `scala.Symbol$$Lambda` |\n| … | | | | |\n"
+            "| -10.3 | 1.02k | 13.3 | -0.21% | `byte[]` |\n\n"
+            "## frame-kind flips: inlined (`_[i]`) <vs> own frame\n\n| Δ real | method |\n|---|---|\n| +3 ⟳ | `A.f` |\n")
+        page = open(compare.write(d, "base/1", "pr/1")).read()
+        self.assertIn('<a class="btn" href="table-alloc.html"', page)
+        t = open(os.path.join(d, "table-alloc.html")).read()
+        self.assertIn("<p>self alloc per op by method, biggest increases then decreases (b − a):</p>", t)
+        self.assertIn('<tr><th class="n">Δ</th><th class="n">a</th><th class="n">b</th><th class="n">Δ of a&#x27;s total</th><th>method</th></tr>', t)
+        self.assertIn('<td class="n">+15</td><td class="n">2.33</td><td class="n">17.3</td><td class="n">+0.30%</td>'
+                      '<td><code>scala.Symbol$$Lambda</code></td>', t)
+        self.assertIn('<tr class="gap"><td colspan="5">…</td></tr>', t)
+        self.assertIn('<td class="n">1.02k</td>', t)
+        self.assertIn("<h2>frame-kind flips: inlined (<code>_[i]</code>) &lt;vs&gt; own frame</h2>", t)
+        self.assertIn('<td class="n">+3 ⟳</td><td><code>A.f</code></td>', t)
+        self.assertNotIn("|", t.split("<main>")[1])
+        from perflab import runinfo
+        self.assertIn('<th class="n">x</th>', runinfo.md_html("| name | x |\n|:---|---:|\n| `a` | 1 |"))  # an alignment row wins
+
 
 class PairedSpecTest(unittest.TestCase):
     def test_a_variant_of_several_options_stays_one_parameter(self):

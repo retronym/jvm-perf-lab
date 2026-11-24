@@ -10,7 +10,7 @@ other graphs of the same event, or of every event, or to none (the header's "lin
 """
 import glob, html, json, os, re
 
-from . import flamegraph, ui
+from . import flamegraph, runinfo, ui
 
 # what profdiff writes per event, in tab order
 SLOTS = [("a", "{a}", "a-{event}.html", "side"), ("diff", "DIFF", "diff-{event}.html", "diff"),
@@ -185,6 +185,14 @@ def lines_widget(event, t, a, b, top=25):
             f'<th>{esc(a)}\'s lines</th><th>{esc(b)}\'s lines</th></tr></thead><tbody>{body}</tbody></table></div></div>')
 
 
+def table_page(md, event, a, b):
+    """The name of table-<event>.html, the table of a diff's differences (table-<event>.md) rendered beside it."""
+    page = md[:-len(".md")] + ".html"
+    home = ui.home_from(os.path.dirname(page))
+    runinfo.md_page(md, page, f"{a} → {b}: {event}", home=home and os.path.join(os.path.dirname(page), home))
+    return os.path.basename(page)
+
+
 def write(out, a, b, note=None):
     """(Re)writes <out>/compare.html for every event diffed in `out`; `a` and `b` name the two runs, `note` says how
     the stacks were curated (perflab.curate), shown under the header."""
@@ -199,8 +207,9 @@ def write(out, a, b, note=None):
                        f'data-view="{view}" title="{esc(name)}">{esc(label)}</button>' for view, label, name, kind in slots)
         frames = "".join(f'<iframe src="{esc(name)}" data-view="{view}"{"" if view == "diff" else " class=hidden"}></iframe>'
                          for view, _, name, _ in slots)
-        table = f"table-{event}.md"
-        links = f'<a class="btn" href="{esc(table)}" title="The differences as a table">table</a>' if os.path.exists(os.path.join(out, table)) else ""
+        table = os.path.join(out, f"table-{event}.md")
+        links = (f'<a class="btn" href="{esc(table_page(table, event, a, b))}" title="The differences as a table">table</a>'
+                 if os.path.exists(table) else "")
         links += ('<a class="btn open" href="#" target="_blank" rel="noopener" title="Open this graph in a new tab">↗</a>'
                   '<button class="btn big" title="Enlarge, over this page (Esc closes)">⤢</button>')
         for _, _, name, _ in slots:

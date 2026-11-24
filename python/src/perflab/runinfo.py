@@ -127,7 +127,7 @@ PAGE_CSS = """
 main{max-width:1100px;margin:0 auto;padding:16px 20px 40px} h1{font-size:18px;margin:6px 0 10px} h2{font-size:15px;margin:20px 0 6px}
 pre{font-size:12px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
 .scroll{background-color:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 6px;margin:6px 0 12px}
-table.t td{white-space:nowrap}
+table.t td{white-space:nowrap} table.t tr.gap td{text-align:center;color:var(--muted);background:var(--line2);padding:1px 10px}
 """
 
 
@@ -157,26 +157,54 @@ def md_page(md, out, title, note="", home=None):
     return out
 
 
+# a number as the reports write it: signed, SI-suffixed, a percentage or a ratio, perhaps marked (⟳, †, *)
+NUM = re.compile(r"[+\-−±]?(\d[\d,]*(\.\d+)?|\.\d+)\s*[kMGTµmnp]?[%×x]?(\s*[⟳†*])?|[—–-]")
+
+
+def md_table(lines):
+    """A Markdown table as a table.t: its alignment row's, else numeric columns right-aligned; a row of only `…`
+    (where a report elides the middle, between its increases and decreases) a divider across it."""
+    split = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
+    rows = [split(l) for l in lines]
+    head, body, align = rows[0], rows[1:], None
+    if body and all(re.fullmatch(r":?-+:?", c) for c in body[0] if c):
+        align, body = ["n" if c.endswith(":") and not c.startswith(":") else "" for c in body[0]], body[1:]
+    gap = lambda r: r and r[0] in ("…", "...") and not any(r[1:])
+    data = [r for r in body if not gap(r)]
+    if not align or not any(align):
+        align = ["n" if any(i < len(r) and r[i] for r in data)
+                 and all(NUM.fullmatch(r[i]) for r in data if i < len(r) and r[i]) else "" for i in range(len(head))]
+    cls = lambda i: f' class="{align[i]}"' if i < len(align) and align[i] else ""
+    out = ["<tr>" + "".join(f"<th{cls(i)}>{md_inline(c)}</th>" for i, c in enumerate(head)) + "</tr>"]
+    for r in body:
+        if gap(r):
+            out.append(f'<tr class="gap"><td colspan="{len(head)}">{esc(r[0])}</td></tr>')
+        else:
+            out.append("<tr>" + "".join(f"<td{cls(i)}>{md_inline(c)}</td>" for i, c in enumerate(r)) + "</tr>")
+    return "<div class='scroll'><table class='t'>" + "".join(out) + "</table></div>"
+
+
+def md_inline(t):
+    """`code` spans of a line of Markdown, the rest escaped."""
+    parts = re.split(r"(`[^`]+`)", t)
+    return "".join(f"<code>{esc(p[1:-1])}</code>" if i % 2 else esc(p) for i, p in enumerate(parts))
+
+
 def md_html(text):
-    """Markdown tables, ### headings and paragraphs as HTML."""
+    """Markdown tables (md_table), # headings and paragraphs as HTML."""
     out, rows = [], []
-    inline = lambda t: re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(t))
     def flush():
         if rows:
-            out.append("<div class='scroll'><table class='t'>" + "".join(rows) + "</table></div>")
+            out.append(md_table(rows))
             rows.clear()
     for line in text.splitlines():
         if line.startswith("|"):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if all(set(c) <= set("-: ") for c in cells):
-                continue
-            tag = "th" if not rows else "td"
-            rows.append("<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in cells) + "</tr>")
+            rows.append(line)
         else:
             flush()
             if line.startswith("#"):
-                out.append(f"<h2>{inline(line.lstrip('#').strip())}</h2>")
+                out.append(f"<h2>{md_inline(line.lstrip('#').strip())}</h2>")
             elif line.strip():
-                out.append(f"<p>{inline(line)}</p>")
+                out.append(f"<p>{md_inline(line)}</p>")
     flush()
     return "".join(out)
