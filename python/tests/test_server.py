@@ -386,16 +386,16 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((code, text), (200, "Δ ±"))
         self.assertEqual(self.call("GET", f"/p/{p['id']}/../../etc/passwd")[0], 404)
         self.assertEqual(self.call("GET", "/p/nope/")[0], 404)
-        # the live-state files the index polls: absent while nothing runs, which is no error
-        for f in ("running.json", "loadgate.json", "build.json", ".live/w1/running.json"):
-            self.assertEqual(self.get(f"/p/{p['id']}/ab/{f}")[0], 204, f)
-        self.assertEqual(self.get(f"/p/{p['id']}/ab/other.json")[0], 404)
-        open(os.path.join(camp, "running.json"), "w").write('{"cell": "c1/"}')
-        self.assertEqual(self.get(f"/p/{p['id']}/ab/running.json")[::2], (200, '{"cell": "c1/"}'))
+        # a poll of a job's live files: absent while nothing runs, which is no error
+        opt = lambda f: self.get(f"/p/{p['id']}/ab/{f}", {"X-Perflab-Optional": "1"})
+        for f in ("running.json", ".live/w1/running.json", "c1/gc.log.3"):
+            self.assertEqual(opt(f)[0], 204, f)
+        self.assertEqual(self.get(f"/p/{p['id']}/ab/running.json")[0], 404)
+        self.assertEqual(opt("c1/report.md")[::2], (200, "Δ ±"))
 
-    def get(self, path):
+    def get(self, path, headers={}):
         try:
-            with urllib.request.urlopen(urllib.request.Request(self.srv.url.rstrip("/") + path), timeout=10) as r:
+            with urllib.request.urlopen(urllib.request.Request(self.srv.url.rstrip("/") + path, headers=headers), timeout=10) as r:
                 return r.status, r.headers, r.read().decode()
         except urllib.error.HTTPError as e:
             return e.code, e.headers, e.read().decode()

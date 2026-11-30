@@ -64,7 +64,7 @@ const BenchTimeline = (() => {
   }
 
   async function fetchCell(base) {
-    const get = async n => { try { const r = await fetch(base + n, {cache: 'no-store'}); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
+    const get = async n => { try { const r = await fetch(base + n, {headers: {'X-Perflab-Optional': '1'}, cache: 'no-store'}); return r.ok ? await r.text() : ''; } catch (e) { return ''; } };
     // gc.log is the running fork's; the JVM moved the earlier forks' aside as gc.log.0, .1, ... (perflab.timeline.GC_LOGS)
     const [iterations, timeline, load, profile, jvm, os, ...gc] = await Promise.all(
       ['iterations.tsv', 'timeline.tsv', 'load.tsv', 'profile.txt', 'jvm-events.tsv', 'os.jsonl', 'gc.log', ...Array.from({length: 10}, (_, i) => 'gc.log.' + i)].map(get));
@@ -474,7 +474,7 @@ const BenchTimeline = (() => {
   // worker's mirror (perflab.mirror) whose heartbeat came in the last minute; [{who, base, remote}]
   async function sources(base, here) {
     let idx = {};
-    try { const r = await fetch(base + '.live/index.json', {cache: 'no-store'}); idx = r.ok ? await r.json() : {}; } catch (e) {}
+    try { const r = await fetch(base + '.live/index.json', {headers: {'X-Perflab-Optional': '1'}, cache: 'no-store'}); idx = r.ok ? await r.json() : {}; } catch (e) {}
     const now = Date.now() / 1000;
     return [{who: here, base, remote: false}].concat(Object.entries(idx || {}).filter(([, e]) => e && now - e.at < 60).sort()
       .map(([w, e]) => ({who: w, base: base + '.live/' + encodeURIComponent(w) + '/', remote: true, job: e.job})));
