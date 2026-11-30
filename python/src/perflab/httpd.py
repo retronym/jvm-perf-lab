@@ -3,9 +3,16 @@ TSV) with non-ASCII characters (Δ, ±, µ) read correctly in a browser, as GitH
 
   python -m perflab.httpd <port> <directory>
 """
-import functools, http.server, sys
+import functools, http.server, os, sys
 
 TEXT = ("text/", "application/json", "application/javascript")
+# the files a job writes only while it runs, which the index polls: absent is the usual state, not an error
+LIVE_STATE = {"running.json", "loadgate.json", "build.json"}
+
+
+def absent_live_state(local):
+    """Whether `local` is a live-state file that does not exist: served as 204, so the index's polls stay out of the console."""
+    return os.path.basename(local) in LIVE_STATE and not os.path.exists(local)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -17,6 +24,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+    def send_head(self):
+        if absent_live_state(self.translate_path(self.path)):
+            self.send_response(204)
+            self.end_headers()
+            return None
+        return super().send_head()
 
 
 def main(argv):

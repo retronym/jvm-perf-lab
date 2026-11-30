@@ -1776,7 +1776,7 @@ def _build(campaigns, runs=None, out=None, title=None, intro="", footer="", live
   async function firstLive(name, fresh) {{
     for (const s of srcs) {{
       let j = null;
-      try {{ const r = await fetch(s.base + name, {{cache: 'no-store'}}); j = r.ok ? await r.json() : null; }} catch (e) {{}}
+      try {{ const r = await fetch(s.base + name, {{cache: 'no-store'}}); j = r.status === 200 ? await r.json() : null; }} catch (e) {{}}
       if (j && fresh(j)) return [s, j];
     }}
     return [null, null];
@@ -1874,7 +1874,7 @@ def _build(campaigns, runs=None, out=None, title=None, intro="", footer="", live
     gate(); building();
     // the running forks: this machine's first, then each remote worker's
     runs = (await Promise.all(srcs.map(async s => {{
-      try {{ const r = await fetch(s.base + 'running.json', {{cache: 'no-store'}}); const j = r.ok ? await r.json() : null;
+      try {{ const r = await fetch(s.base + 'running.json', {{cache: 'no-store'}}); const j = r.status === 200 ? await r.json() : null;
             return j && j.cell ? {{src: s, run: j, dir: dir(j.cell, s), name: nameOf(j) + (s.remote ? ` (${{s.who}})` : '')}} : null; }}
       catch (e) {{ return null; }}
     }}))).filter(Boolean);
