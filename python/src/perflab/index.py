@@ -2038,26 +2038,35 @@ def _build(campaigns, runs=None, out=None, title=None, intro="", footer="", live
     return `${{j.state === 'paused' ? 'Paused' : 'Running'}}${{where}}${{cell}}: its cells show here as each one ends.`;
   }}
   function jobsOnCards() {{
-    document.querySelectorAll('.card-h .jobs, section.card.queued').forEach(e => e.remove());
+    // a placeholder card is updated in place, not replaced: it may be the maximized one
+    const stale = new Map([...document.querySelectorAll('section.card.queued')].map(c => [c.id, c]));
+    document.querySelectorAll('.card-h .jobs').forEach(e => e.remove());
     const by = new Map();
     for (const j of JOBS) {{ if (!by.has(j.campaign)) by.set(j.campaign, []); by.get(j.campaign).push(j); }}
     for (const [name, js] of [...by].reverse()) {{
       const links = '<span class="jobs">' + js.slice(0, 3).map(j => `<a class="btn" href="/#job-${{j.id}}" title="${{escH(j.state + ': perflab ' + j.argv.join(' '))}}">#${{j.id}} ${{escH(j.state)}}</a>`).join('')
         + (js.slice(0, 1).filter(j => j.sessionUrl).map(j => `<a class="btn" href="${{escH(j.sessionUrl)}}" title="the agent session that submitted job #${{j.id}}">Open in Claude</a>`).join('')) + '</span>';
-      let card = document.getElementById('c-' + name);
-      if (!card && js.some(j => j.state === 'queued' || j.state === 'running' || j.state === 'paused')) {{
-        card = document.createElement('section');
-        card.className = 'card campaign queued'; card.id = 'c-' + name;
+      const id = 'c-' + name;
+      let card = document.querySelector('#' + CSS.escape(id) + ':not(.queued)');
+      const act = js.find(j => j.state === 'queued' || j.state === 'running' || j.state === 'paused');
+      if (!card && act) {{
+        card = stale.get(id);
+        stale.delete(id);
+        if (!card) {{
+          card = document.createElement('section');
+          card.className = 'card campaign queued'; card.id = id;
+          document.getElementById('campaigns').after(card);
+        }}
         // what its spec says it will run, from the server (once per job)
-        const act = js.find(j => j.state === 'queued' || j.state === 'running' || j.state === 'paused');
-        if (!CARDS.has(act.id)) {{ CARDS.set(act.id, ''); fetch(`/api/jobs/${{act.id}}/card`).then(r => r.ok ? r.json() : null).then(c => {{ if (c && c.html) {{ CARDS.set(act.id, c.html); jobsOnCards(); }} }}).catch(() => {{}}); }}
-        card.innerHTML = `<div class="card-h"><span class="kind">campaign</span><h2>${{escH(name)}}</h2></div>`
+        if (!CARDS.has(act.id)) {{ CARDS.set(act.id, ''); fetch(`/api/jobs/${{act.id}}/card`).then(r => r.ok ? r.json() : null).then(c => {{ if (c && c.html) {{ CARDS.set(act.id, c.html); jobsOnCards(); maxFromHash(); }} }}).catch(() => {{}}); }}
+        const body = `<div class="card-h"><span class="kind">campaign</span><h2>${{escH(name)}}</h2><span class="btns"><button type="button" class="btn max-btn">⤢</button></span></div>`
           + `<p class="k">${{jobState(act)}}</p>` + CARDS.get(act.id);
-        document.getElementById('campaigns').after(card);
+        if (card.dataset.body !== body) {{ card.innerHTML = body; card.dataset.body = body; }}
       }}
       const h = card && card.querySelector('.card-h h2');
       if (h) h.insertAdjacentHTML('afterend', links);
     }}
+    stale.forEach(c => c.remove());
   }}
   // served by the server: a Share button on each campaign's card (perflab share, POST /api/share), its dialog choosing
   // how much goes, a dry run's size, then publishing; nothing leaves the machine before Publish
