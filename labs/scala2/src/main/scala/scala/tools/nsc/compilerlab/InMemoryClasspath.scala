@@ -53,7 +53,7 @@ object InMemoryClasspath {
   /** The quick library, reflect and compiler class directories (`compilerlab.scalaClasspath`), as scala/compiler-benchmark
    *  puts the Scala jars on every corpus's classpath.
    */
-  private def scalaClasspath: List[Path] =
+  private[compilerlab] def scalaClasspath: List[Path] =
     sys.props.getOrElse("compilerlab.scalaClasspath", sys.error("-Dcompilerlab.scalaClasspath not set"))
       .split(java.io.File.pathSeparator).toList.map(Path.of(_))
 

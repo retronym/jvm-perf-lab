@@ -31,8 +31,16 @@ final class InMemoryCompiler(val corpus: Corpus, options: List[String] = Nil, re
     (value("--defs"), value("--defs-listener"))
   }
 
-  /** The classpath snapshot this compiler reads. */
-  val classpathSnapshot: InMemoryClasspath = InMemoryClasspath.forCorpus(corpus)
+  /** The classpath snapshot this compiler reads, unless the compiler resolves its own (`resolvesClasspath`). */
+  lazy val classpathSnapshot: InMemoryClasspath = InMemoryClasspath.forCorpus(corpus)
+
+  /** What the compiler reads classes from, for the log. */
+  def classpathDescription: String =
+    if (InMemoryCompiler.resolvesClasspath) s"resolved by the compiler: ${fileClasspath.mkString(java.io.File.pathSeparator)}, and the running JDK"
+    else s"in memory: $classpathSnapshot"
+
+  private def fileClasspath: List[java.nio.file.Path] =
+    (if (corpus.withScala) InMemoryClasspath.scalaClasspath else Nil) ::: corpus.deps
 
   /** The output of the latest compilation. */
   var output: VirtualDirectory = newOutput()
@@ -47,10 +55,16 @@ final class InMemoryCompiler(val corpus: Corpus, options: List[String] = Nil, re
     val (ok, residual) = settings.processArguments(args, processAll = true)
     if (!ok || residual.nonEmpty) throw new IllegalArgumentException(s"bad options: ${args.mkString(" ")}")
     settings.outputDirs.setSingleOutput(out)
-    val cp = classpathSnapshot.classPath(corpus.sourcePath)
-    new Global(settings, new StoreReporter(settings)) {
-      override lazy val platform: ThisPlatform = new GlobalPlatform {
-        currentClassPath = Some(cp)
+    if (InMemoryCompiler.resolvesClasspath) {
+      if (corpus.sourcePath.nonEmpty) throw new IllegalArgumentException(s"${corpus.name}: -Dcompilerlab.classpath=files does not support a corpus with a sourcepath")
+      settings.classpath.value = fileClasspath.mkString(java.io.File.pathSeparator)
+      new Global(settings, new StoreReporter(settings))
+    } else {
+      val cp = classpathSnapshot.classPath(corpus.sourcePath)
+      new Global(settings, new StoreReporter(settings)) {
+        override lazy val platform: ThisPlatform = new GlobalPlatform {
+          currentClassPath = Some(cp)
+        }
       }
     }
   }
@@ -90,6 +104,12 @@ final class InMemoryCompiler(val corpus: Corpus, options: List[String] = Nil, re
 }
 
 object InMemoryCompiler {
+  /** `-Dcompilerlab.classpath=files`: the compiler resolves its classpath itself (`PathResolver`), from the class
+   *  directories and jars on disk and the running JDK, to measure the compiler's own classpath implementation. An op
+   *  then reads files, so its time is noisier than with the snapshot.
+   */
+  val resolvesClasspath: Boolean = sys.props.get("compilerlab.classpath").contains("files")
+
   /** `-Dcompilerlab.output=keep` keeps every class file of the latest compilation in memory. By default output is
    *  discarded as written: an 8-compile census found the kept class files were most of the `byte[]` that young
    *  collections copied and promoted, about 90 MB per compile, a cost a build writing to disk does not pay.

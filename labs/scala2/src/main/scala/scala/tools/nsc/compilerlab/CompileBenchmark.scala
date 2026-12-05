@@ -74,7 +74,7 @@ class CompileBenchmark {
     }
     parsed = Variants.parse(variants)
     val own = new InMemoryCompiler(src, common, resident)
-    println(s"\n[compiler-lab] $corpus: ${src.files.size} sources; classpath in memory: ${own.classpathSnapshot}")
+    println(s"\n[compiler-lab] $corpus: ${src.files.size} sources; classpath ${own.classpathDescription}")
     if (parsed.isEmpty) {
       current = own
       current.compile()
@@ -156,7 +156,7 @@ object CompileLoop {
     val corpus = args.headOption.getOrElse("scalap")
     val n = args.lift(1).fold(20)(_.toInt)
     val compiler = new InMemoryCompiler(Corpus.load(corpus), args.drop(2).toList, resident = sys.props.contains("compilerlab.resident"))
-    println(s"classpath in memory: ${compiler.classpathSnapshot}")
+    println(s"classpath ${compiler.classpathDescription}")
     val memory = java.lang.management.ManagementFactory.getMemoryMXBean
     for (i <- 1 to n) {
       val t0 = System.nanoTime
