@@ -41,7 +41,8 @@ object Corpus {
   )
 
   /** A corpus of a scala/compiler-benchmark checkout (`compilerlab.corpora` is its `corpus` directory), from
-   *  `<name>/latest`, or, given an absolute path, the sources under that directory.
+   *  `<name>/latest`, or, given an absolute path, the sources under that directory. A name that is not one of the
+   *  known corpora is accepted if `compilerlab.corpora` has it, so a campaign can name a corpus of its own.
    */
   def load(name: String): Corpus = {
     val absolute = Paths.get(name).isAbsolute
@@ -50,7 +51,7 @@ object Corpus {
       else Paths.get(prop("compilerlab.corpora")).resolve(name).resolve("latest")
     val k = known.get(if (absolute) dir.getFileName.toString else name) match {
       case Some(k) => k
-      case None if absolute => Known()
+      case None if absolute || Files.isDirectory(dir) => Known()
       case None => sys.error(s"unknown corpus $name; known: ${known.keys.toList.sorted.mkString(", ")}, or an absolute path")
     }
     val root = new VirtualDirectory(s"memory-$name", None)

@@ -1,0 +1,63 @@
+{
+  "name": "clinic-jpms-prof",
+  "description": [
+    "Where `clinic-jpms`'s time and allocation go: one fork per variant with async-profiler. The module path here is one directory that holds the modules (`~/.cache/clinic` links to the staged corpus), not the list of entries the timed campaign passes: JMH names the profile's directory after the parameters, and the list is too long for a file name."
+  ],
+  "variantDescriptions": {
+    "native-dirs": "`003efcd0a4`, the commit before javac became the default: scalac's own module path and module descriptor reader. Class directories",
+    "javac-dirs": "`0bc7f4f3e0`, tip of retronym/scala#797: modules and the JDK from a javac task, leased from the cache manager. Class directories",
+    "native-jars": "`003efcd0a4`. JARs",
+    "javac-jars": "`0bc7f4f3e0`. JARs"
+  },
+  "benchmark": "CompileBenchmark",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.classpath=files -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora",
+  "builds": {
+    "native-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-base",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "javac-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-cache",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "native-jars": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-base",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "javac-jars": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-cache",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    }
+  },
+  "variants": {
+    "native-dirs": "",
+    "javac-dirs": "",
+    "native-jars": "",
+    "javac-jars": ""
+  },
+  "variantJmhArgs": {
+    "native-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/.cache/clinic/mpd'",
+    "javac-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/.cache/clinic/mpd'",
+    "native-jars": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/.cache/clinic/mpj'",
+    "javac-jars": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/.cache/clinic/mpj'"
+  },
+  "rounds": 1,
+  "gcLog": true,
+  "corpora": {
+    "clinic-app": "-f 1 -wi 50 -w 2 -i 20 -r 2"
+  },
+  "profile": "async:cpu,alloc"
+}

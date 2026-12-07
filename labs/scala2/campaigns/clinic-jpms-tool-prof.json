@@ -1,0 +1,33 @@
+{
+  "benchmark": "CompileBenchmark",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.classpath=files -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora",
+  "name": "clinic-jpms-tool-prof",
+  "description": [
+    "Where a `clinic.app` compile goes once the build tool's cache manager keeps every class path and module path entry: one fork with async-profiler. The module path is one directory of exploded modules (`~/.cache/clinic` links to the staged corpus), because JMH names the profile's directory after the parameters."
+  ],
+  "variantDescriptions": {
+    "tool-dirs": "the spike, with the lab as the build tool (`-Dcompilerlab.buildTool=true`): its cache manager says class directories are stable too, and keeps leased values for the life of the JVM"
+  },
+  "builds": {
+    "tool-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-split",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    }
+  },
+  "variants": {
+    "tool-dirs": "-Dcompilerlab.buildTool=true"
+  },
+  "variantJmhArgs": {
+    "tool-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/.cache/clinic/mpd'"
+  },
+  "rounds": 1,
+  "gcLog": true,
+  "profile": "async:cpu,alloc",
+  "corpora": {
+    "clinic-app": "-f 1 -wi 20 -w 2 -i 10 -r 2"
+  }
+}

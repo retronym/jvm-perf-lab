@@ -58,7 +58,10 @@ final class InMemoryCompiler(val corpus: Corpus, options: List[String] = Nil, re
     if (InMemoryCompiler.resolvesClasspath) {
       if (corpus.sourcePath.nonEmpty) throw new IllegalArgumentException(s"${corpus.name}: -Dcompilerlab.classpath=files does not support a corpus with a sourcepath")
       settings.classpath.value = fileClasspath.mkString(java.io.File.pathSeparator)
-      new Global(settings, new StoreReporter(settings))
+      if (InMemoryCompiler.buildTool) new Global(settings, new StoreReporter(settings)) {
+        override def cacheManager: scala.tools.nsc.CacheManager = InMemoryCompiler.buildToolManager
+      }
+      else new Global(settings, new StoreReporter(settings))
     } else {
       val cp = classpathSnapshot.classPath(corpus.sourcePath)
       new Global(settings, new StoreReporter(settings)) {
@@ -109,6 +112,15 @@ object InMemoryCompiler {
    *  then reads files, so its time is noisier than with the snapshot.
    */
   val resolvesClasspath: Boolean = sys.props.get("compilerlab.classpath").contains("files")
+
+  /** `-Dcompilerlab.buildTool=true`, with `compilerlab.classpath=files`: the lab plays a build tool that knows no
+   *  class path entry changes while it runs. Its cache manager says so for class directories as well as JARs, and
+   *  keeps what the compilers lease for the life of the JVM, as a build tool would for the life of a build.
+   */
+  val buildTool: Boolean = java.lang.Boolean.getBoolean("compilerlab.buildTool")
+  lazy val buildToolManager: scala.tools.nsc.CacheManager = new scala.tools.nsc.DefaultCacheManager(-1) {
+    override def isStable(classPathEntry: java.nio.file.Path): Boolean = true
+  }
 
   /** `-Dcompilerlab.output=keep` keeps every class file of the latest compilation in memory. By default output is
    *  discarded as written: an 8-compile census found the kept class files were most of the `byte[]` that young

@@ -1,0 +1,84 @@
+{
+  "name": "clinic-jpms-tool",
+  "description": [
+    "What does a module of a multi-module build pay for its class path and module path, and how much of that goes away when the build tool tells the compiler what it knows? One op compiles `clinic.app` of the pet clinic sample (retronym/sbt-jpms#3): two sources, `-Yjpms`, seven clinic modules, `scala.library` and one more automatic module on `--module-path`. The compiler resolves its classpath from disk (`-Dcompilerlab.classpath=files`) with a new `Global` per op. Builds with the release optimizer settings. Directional: two forks, no load gate, on a machine in use.",
+    "",
+    "Dependencies as class directories are what sbt passes between projects by default; as JARs is `exportJars`. In this lab mode the quick library, reflect and compiler are also class directories on the class path, which a real build has as JARs."
+  ],
+  "variantDescriptions": {
+    "native-dirs": "`003efcd0a4`, the commit before javac became the default: scalac's own module path and module descriptor reader. Class directories",
+    "javac-dirs": "`0bc7f4f3e0`, tip of retronym/scala#797: modules and the JDK from a javac task, leased from the cache manager. Class directories",
+    "split-dirs": "the spike (branch `claude/jpms-javac-module-path-fm`): the JDK from one shared javac task; each module path entry read once by a javac file manager of its own, with no task. Default cache manager: JARs are kept, class directories are read for every compile",
+    "tool-dirs": "the spike, with the lab as the build tool (`-Dcompilerlab.buildTool=true`): its cache manager says class directories are stable too, and keeps leased values for the life of the JVM",
+    "native-jars": "`003efcd0a4`. JARs",
+    "tool-jars": "the spike with the build tool's cache manager. JARs"
+  },
+  "benchmark": "CompileBenchmark",
+  "jvm": "/Users/jzaugg-virtus/code/.worktrees/jdk/jdk26-integration-branch-e9e67e/build/release/images/jdk/bin/java",
+  "jvmArgs": "-Xms8G -Xmx8G -Xss2M -Xmn3g -XX:-G1UseAdaptiveIHOP -XX:+UnlockExperimentalVMOptions -XX:hashCode=3 -Dcompilerlab.classpath=files -Dcompilerlab.corpora=/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora",
+  "builds": {
+    "native-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-base",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "javac-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-cache",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "split-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-split",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "tool-dirs": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-split",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "native-jars": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-base",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    },
+    "tool-jars": {
+      "checkout": "/Users/jzaugg-virtus/code/.worktrees/scala/jpms-javac-split",
+      "env": {
+        "SCALA_CHECKOUT": "{checkout}",
+        "SCALA_RELEASE_OPT": "1"
+      }
+    }
+  },
+  "variants": {
+    "native-dirs": "",
+    "javac-dirs": "",
+    "split-dirs": "",
+    "tool-dirs": "-Dcompilerlab.buildTool=true",
+    "native-jars": "",
+    "tool-jars": "-Dcompilerlab.buildTool=true"
+  },
+  "variantJmhArgs": {
+    "native-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/model:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/owners:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/vets:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/visits:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/billing:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/text:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/reporting:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/scala-library.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/labels.jar'",
+    "javac-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/model:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/owners:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/vets:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/visits:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/billing:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/text:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/reporting:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/scala-library.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/labels.jar'",
+    "split-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/model:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/owners:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/vets:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/visits:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/billing:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/text:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/reporting:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/scala-library.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/labels.jar'",
+    "tool-dirs": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/model:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/owners:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/vets:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/visits:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/billing:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/text:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/dirs/reporting:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/scala-library.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/labels.jar'",
+    "native-jars": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/model.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/owners.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/vets.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/visits.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/billing.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/text.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/reporting.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/scala-library.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/labels.jar'",
+    "tool-jars": "-p 'scalacOptions=-Yjpms --module-path /Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/model.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/owners.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/vets.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/visits.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/billing.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/text.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/jars/reporting.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/scala-library.jar:/Users/jzaugg-virtus/code/retronym/jvm-perf-lab/labs/scala2/out/corpora/petclinic/lib/labels.jar'"
+  },
+  "rounds": 2,
+  "gcLog": true,
+  "corpora": {
+    "clinic-app": "-f 1 -wi 25 -w 2 -i 10 -r 2"
+  }
+}
